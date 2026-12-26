@@ -271,7 +271,8 @@ in
           This is the Home Manager equivalent of NixOS’s `systemd.packages`
           option.
 
-          Files in {file}`«pkg»/share/systemd/user` will be included in the
+          Files in {file}`«pkg»/share/systemd/user`, {file}`«pkg»/etc/systemd/user`,
+          and {file}`«pkg»/lib/systemd/user` will be included in the
           user’s {file}`$XDG_DATA_HOME/systemd/user` directory.
         '';
       };
@@ -477,8 +478,15 @@ in
         recursive = true;
         source = pkgs.symlinkJoin {
           name = "user-systemd-units";
-          paths = cfg.packages;
-          stripPrefix = "/share/systemd/user";
+          paths = lib.concatMap (
+            p:
+            map (d: "${p}/${d}/systemd/user") [
+              "share"
+              "etc"
+              "lib"
+            ]
+          ) cfg.packages;
+          failOnMissing = false;
         };
       };
     };
